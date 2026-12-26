@@ -4,10 +4,14 @@ import { ItemVisual } from '../components/ItemVisual';
 import { IconButton, ScreenHeader } from '../components/ScreenHeader';
 import { metaLine } from '../lib/items';
 import { SLOTS, type Item, type Slot } from '../lib/schema';
-import { SLOT_PLURAL, slotOf, whyNotWearable } from '../lib/slots';
+import { isWish, SLOT_PLURAL, slotOf, whyNotWearable } from '../lib/slots';
 import { cn, compareText } from '../lib/text';
 
-type Filter = 'all' | Slot;
+type Filter = 'all' | Slot | 'wish';
+type Group = Slot | 'wish';
+
+const GROUP_TITLE: Record<Group, string> = { ...SLOT_PLURAL, wish: 'Will ich kaufen' };
+const CHIP_LABEL: Record<Group, string> = { ...SLOT_PLURAL, wish: 'Wunschliste' };
 
 interface Props {
   items: readonly Item[];
@@ -20,9 +24,9 @@ export function WardrobeScreen({ items, photoUrls, onOpenItem, onOpenData }: Pro
   const [filter, setFilter] = useState<Filter>('all');
 
   const groups = useMemo(() => {
-    const bySlot: Record<Slot, Item[]> = { outer: [], top: [], bottom: [], shoes: [] };
-    for (const item of items) bySlot[slotOf(item)].push(item);
-    for (const slot of SLOTS) {
+    const bySlot: Record<Group, Item[]> = { outer: [], top: [], bottom: [], shoes: [], wish: [] };
+    for (const item of items) bySlot[isWish(item) ? 'wish' : slotOf(item)].push(item);
+    for (const slot of [...SLOTS, 'wish'] as const) {
       bySlot[slot].sort(
         (a, b) =>
           compareText(a.category, b.category) ||
@@ -33,14 +37,15 @@ export function WardrobeScreen({ items, photoUrls, onOpenItem, onOpenData }: Pro
     return bySlot;
   }, [items]);
 
-  const visible = SLOTS.filter(
+  const owned = items.length - groups.wish.length;
+  const visible = ([...SLOTS, 'wish'] as const).filter(
     (slot) => (filter === 'all' || filter === slot) && groups[slot].length,
   );
 
   return (
     <>
       <ScreenHeader
-        eyebrow={`${items.length} Teile`}
+        eyebrow={`${owned} Teile`}
         title="Schrank"
         actions={
           <IconButton label="Daten: Import und Backup" onClick={onOpenData}>
@@ -54,8 +59,8 @@ export function WardrobeScreen({ items, photoUrls, onOpenItem, onOpenData }: Pro
         role="group"
         aria-label="Filter"
       >
-        {(['all', ...SLOTS] as const).map((option) => {
-          const count = option === 'all' ? items.length : groups[option].length;
+        {(['all', ...SLOTS, 'wish'] as const).map((option) => {
+          const count = option === 'all' ? owned : groups[option].length;
           const active = option === filter;
           return (
             <button
@@ -68,7 +73,7 @@ export function WardrobeScreen({ items, photoUrls, onOpenItem, onOpenData }: Pro
                 active ? 'bg-accent text-white' : 'bg-white/10 text-text',
               )}
             >
-              {option === 'all' ? 'Alle' : SLOT_PLURAL[option]}
+              {option === 'all' ? 'Alle' : CHIP_LABEL[option]}
               <span className={cn('ml-1', active ? 'text-white/70' : 'text-text-3')}>{count}</span>
             </button>
           );
@@ -81,10 +86,17 @@ export function WardrobeScreen({ items, photoUrls, onOpenItem, onOpenData }: Pro
         </p>
       )}
 
+      {filter === 'wish' && groups.wish.length === 0 && (
+        <p className="px-6 text-[17px] text-text-2">
+          Noch nichts auf der Wunschliste. Teile, die du kaufen willst, kannst du hier schon in Fits
+          ausprobieren.
+        </p>
+      )}
+
       {visible.map((slot) => (
         <section key={slot} className="mb-8 px-6" aria-labelledby={`section-${slot}`}>
           <h2 id={`section-${slot}`} className="mb-3 text-[22px] leading-[28px] font-bold">
-            {SLOT_PLURAL[slot]}
+            {GROUP_TITLE[slot]}
           </h2>
           <ul className="grid grid-cols-2 gap-x-4 gap-y-5">
             {groups[slot].map((item) => (

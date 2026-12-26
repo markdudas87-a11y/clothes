@@ -3,6 +3,7 @@ import { catalogPhoto } from '../data/catalogPhotos';
 import { parsePalette } from '../lib/colors';
 import { describeGarment } from '../lib/garment';
 import type { Item, Slot } from '../lib/schema';
+import { cn } from '../lib/text';
 import { GarmentArt } from './GarmentArt';
 
 /** Card size in layout units; everything below is placed in these units. */
@@ -114,9 +115,11 @@ const ORDER: Slot[] = ['outer', 'top', 'bottom', 'shoes'];
 
 interface Props {
   pieces: Pieces;
+  /** Frame classes; the big card on the builder by default. */
+  className?: string;
 }
 
-export function FullFit({ pieces }: Props) {
+export function FullFit({ pieces, className = 'glass mx-6 mb-6 rounded-[32px]' }: Props) {
   const urls = useMemo(
     () =>
       ORDER.flatMap((slot) => {
@@ -142,7 +145,7 @@ export function FullFit({ pieces }: Props) {
 
   return (
     <div
-      className="glass relative mx-6 mb-6 overflow-hidden rounded-[32px]"
+      className={cn('relative overflow-hidden', className)}
       style={{ aspectRatio: `${W} / ${H}` }}
       role="img"
       aria-label={

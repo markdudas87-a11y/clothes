@@ -27,7 +27,7 @@ export default function App() {
   const { catalog, fits, setFits, photoUrls } = wardrobe;
   const { toast, show: showToast, dismiss: dismissToast } = useToast();
 
-  const [tab, setTab] = useState<Tab>('fits');
+  const [tab, setTab] = useState<Tab>('saved');
   const [openItemId, setOpenItemId] = useState<string | null>(null);
   const [dataOpen, setDataOpen] = useState(false);
   const [saveOpen, setSaveOpen] = useState(false);
@@ -135,7 +135,6 @@ export default function App() {
           <SavedScreen
             fits={fits}
             itemsById={itemsById}
-            photoUrls={photoUrls}
             onWear={wearFit}
             onDelete={deleteFit}
             onGoToFits={() => goTo('fits')}

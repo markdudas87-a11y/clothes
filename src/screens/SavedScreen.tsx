@@ -1,13 +1,11 @@
 import { Trash2 } from 'lucide-react';
-import { ItemVisual } from '../components/ItemVisual';
-import { IconButton, ScreenHeader } from '../components/ScreenHeader';
-import { SLOTS, type Item, type SavedFit } from '../lib/schema';
-import { SLOT_LABEL } from '../lib/slots';
+import { FullFit } from '../components/FullFit';
+import { ScreenHeader } from '../components/ScreenHeader';
+import { SLOTS, type Item, type SavedFit, type Slot } from '../lib/schema';
 
 interface Props {
   fits: readonly SavedFit[];
   itemsById: ReadonlyMap<string, Item>;
-  photoUrls: Readonly<Record<string, string>>;
   onWear: (fit: SavedFit) => void;
   onDelete: (fit: SavedFit) => void;
   onGoToFits: () => void;
@@ -15,35 +13,33 @@ interface Props {
 
 const dateFormat = new Intl.DateTimeFormat('de-CH', { day: 'numeric', month: 'long' });
 
-export function SavedScreen({ fits, itemsById, photoUrls, onWear, onDelete, onGoToFits }: Props) {
+/** Home: every saved fit as a head-to-toe picture. Tap one to wear it in the builder. */
+export function SavedScreen({ fits, itemsById, onWear, onDelete, onGoToFits }: Props) {
   return (
     <>
-      <ScreenHeader
-        eyebrow={fits.length === 1 ? '1 Fit' : `${fits.length} Fits`}
-        title="Gespeichert"
-      />
+      <ScreenHeader eyebrow={fits.length === 1 ? '1 Fit' : `${fits.length} Fits`} title="Fits" />
       {fits.length === 0 ? (
         <div className="glass mx-6 rounded-[32px] p-6">
           <p className="text-[22px] font-bold">Noch keine Fits</p>
           <p className="mt-1 text-[15px] text-text-2">
-            Stell im Tab Fits ein Outfit zusammen und tippe auf Speichern. Es erscheint dann hier.
+            Stell unter Erstellen ein Outfit zusammen und tippe auf Speichern. Es erscheint dann
+            hier.
           </p>
           <button
             type="button"
             onClick={onGoToFits}
             className="pressable mt-5 min-h-12 rounded-full bg-white px-6 text-[16px] font-bold text-black"
           >
-            Fit zusammenstellen
+            Fit erstellen
           </button>
         </div>
       ) : (
-        <ul className="flex flex-col gap-4 px-6">
+        <ul className="grid grid-cols-2 gap-x-4 gap-y-5 px-6">
           {fits.map((fit) => (
-            <li key={fit.id}>
+            <li key={fit.id} className="min-w-0">
               <FitCard
                 fit={fit}
                 itemsById={itemsById}
-                photoUrls={photoUrls}
                 onWear={() => onWear(fit)}
                 onDelete={() => onDelete(fit)}
               />
@@ -58,60 +54,35 @@ export function SavedScreen({ fits, itemsById, photoUrls, onWear, onDelete, onGo
 interface FitCardProps {
   fit: SavedFit;
   itemsById: ReadonlyMap<string, Item>;
-  photoUrls: Readonly<Record<string, string>>;
   onWear: () => void;
   onDelete: () => void;
 }
 
-function FitCard({ fit, itemsById, photoUrls, onWear, onDelete }: FitCardProps) {
-  const items = SLOTS.map((slot) => {
+function FitCard({ fit, itemsById, onWear, onDelete }: FitCardProps) {
+  const pieces: Partial<Record<Slot, Item>> = {};
+  for (const slot of SLOTS) {
     const id = fit.outfit[slot];
-    return { slot, id, item: id ? itemsById.get(id) : undefined };
-  });
-  const names = items.flatMap(({ item }) => (item ? [item.name] : []));
+    const item = id ? itemsById.get(id) : undefined;
+    if (item) pieces[slot] = item;
+  }
 
   return (
-    <article className="glass flex gap-4 rounded-[32px] p-4" aria-label={fit.name}>
-      <div className="grid size-32 shrink-0 grid-cols-2 gap-1.5">
-        {items.map(({ slot, id, item }) =>
-          item ? (
-            <ItemVisual
-              key={slot}
-              item={item}
-              photoUrl={photoUrls[item.id]}
-              className="rounded-md"
-            />
-          ) : (
-            <div
-              key={slot}
-              className="grid place-items-center rounded-md border border-dashed border-white/15 text-center text-[11px] text-text-3"
-            >
-              {id ? 'Fehlt' : `Ohne ${SLOT_LABEL[slot]}`}
-            </div>
-          ),
-        )}
-      </div>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <p className="eyebrow">{dateFormat.format(new Date(fit.createdAt))}</p>
-        <h2 className="truncate text-[24px] leading-tight font-semibold">{fit.name}</h2>
-        <p className="mt-0.5 line-clamp-2 text-[14px] text-text-2">{names.join(' • ')}</p>
-        <div className="mt-auto flex items-center gap-2 pt-3">
-          <button
-            type="button"
-            onClick={onWear}
-            className="pressable min-h-11 rounded-full bg-white px-5 text-[15px] font-bold text-black"
-          >
-            Anziehen
-          </button>
-          <IconButton
-            label={`«${fit.name}» löschen`}
-            onClick={onDelete}
-            className="size-11 bg-black/35"
-          >
-            <Trash2 size={18} aria-hidden="true" />
-          </IconButton>
-        </div>
-      </div>
+    <article className="relative" aria-label={fit.name}>
+      <button type="button" onClick={onWear} className="pressable block w-full text-left">
+        <FullFit pieces={pieces} className="tile rounded-[28px]" />
+        <p className="mt-2.5 truncate text-[17px] font-semibold">{fit.name}</p>
+        <p className="truncate text-[15px] text-text-2">
+          {dateFormat.format(new Date(fit.createdAt))}
+        </p>
+      </button>
+      <button
+        type="button"
+        onClick={onDelete}
+        aria-label={`«${fit.name}» löschen`}
+        className="glass pressable absolute top-1.5 right-1.5 grid size-8 place-items-center rounded-full text-text-2"
+      >
+        <Trash2 size={14} aria-hidden="true" />
+      </button>
     </article>
   );
 }

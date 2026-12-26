@@ -28,6 +28,12 @@ export function slotOf(item: Pick<ItemData, 'name' | 'category'>): Slot {
 }
 
 export const OWNED_STATUS = 'Habe ich';
+/** Things to buy: they show up in the wish list and can already be used in outfits. */
+export const WISH_STATUS = 'Will ich kaufen';
+
+export function isWish(item: Pick<ItemData, 'status'>): boolean {
+  return normalize(item.status ?? '') === normalize(WISH_STATUS);
+}
 
 const BAD_FITS = new Set(['zu eng', 'zu weit']);
 
@@ -40,7 +46,7 @@ export interface NotWearable {
 
 /** Why an item is left out of outfits, or null if it can be worn. */
 export function whyNotWearable(item: Pick<ItemData, 'status' | 'fit'>): NotWearable | null {
-  if (item.status && normalize(item.status) !== normalize(OWNED_STATUS)) {
+  if (item.status && normalize(item.status) !== normalize(OWNED_STATUS) && !isWish(item)) {
     return { badge: item.status, reason: `Status «${item.status}»` };
   }
   if (item.fit && BAD_FITS.has(normalize(item.fit))) {

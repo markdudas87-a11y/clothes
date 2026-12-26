@@ -37,7 +37,7 @@ export function FitsScreen({
   return (
     <>
       <ScreenHeader
-        title="Fits"
+        title="Erstellen"
         actions={
           <>
             <IconButton label="Mischen" onClick={onShuffle}>

@@ -9,7 +9,7 @@ import {
   sameOutfit,
   shuffleOutfit,
 } from './outfit';
-import { isWearable, slotOf, whyNotWearable } from './slots';
+import { isWearable, isWish, slotOf, whyNotWearable } from './slots';
 
 const options = buildOptions(SEED_ITEMS);
 
@@ -27,6 +27,12 @@ describe('slots', () => {
     });
     expect(whyNotWearable({ status: 'Bestellt', fit: null })?.reason).toBe('Status «Bestellt»');
     expect(isWearable({ status: 'Habe ich', fit: 'Passt' })).toBe(true);
+  });
+
+  it('lets wish list items into outfits before they are bought', () => {
+    expect(isWish({ status: 'Will ich kaufen' })).toBe(true);
+    expect(isWearable({ status: 'Will ich kaufen', fit: null })).toBe(true);
+    expect(isWearable({ status: 'Will ich kaufen', fit: 'Zu eng' })).toBe(false);
   });
 });
 

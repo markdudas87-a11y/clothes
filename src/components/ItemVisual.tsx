@@ -3,6 +3,7 @@ import { catalogPhoto } from '../data/catalogPhotos';
 import { parsePalette } from '../lib/colors';
 import { describeGarment } from '../lib/garment';
 import type { Item } from '../lib/schema';
+import { isWish } from '../lib/slots';
 import { cn } from '../lib/text';
 import { GarmentArt } from './GarmentArt';
 
@@ -45,6 +46,11 @@ export function ItemVisual({ item, photoUrl, className }: Props) {
           palette={palette}
           className="garment absolute inset-0 h-full w-full p-[10%]"
         />
+      )}
+      {isWish(item) && (
+        <span className="absolute top-2 left-2 rounded-full bg-accent px-2 py-0.5 text-[11px] leading-[14px] font-semibold text-white">
+          Wunsch
+        </span>
       )}
     </div>
   );

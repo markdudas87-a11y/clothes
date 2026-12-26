@@ -1,12 +1,12 @@
-import { Bookmark, Layers, Shirt, type LucideIcon } from 'lucide-react';
+import { Layers, Shirt, Sparkles, type LucideIcon } from 'lucide-react';
 import { cn } from '../lib/text';
 
 export type Tab = 'fits' | 'wardrobe' | 'saved';
 
 const TABS: ReadonlyArray<{ id: Tab; label: string; icon: LucideIcon }> = [
-  { id: 'fits', label: 'Fits', icon: Layers },
+  { id: 'saved', label: 'Fits', icon: Layers },
+  { id: 'fits', label: 'Erstellen', icon: Sparkles },
   { id: 'wardrobe', label: 'Schrank', icon: Shirt },
-  { id: 'saved', label: 'Gespeichert', icon: Bookmark },
 ];
 
 interface Props {
