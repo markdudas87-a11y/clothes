@@ -1,7 +1,6 @@
 import { Trash2 } from 'lucide-react';
 import { ItemVisual } from '../components/ItemVisual';
 import { IconButton, ScreenHeader } from '../components/ScreenHeader';
-import { parsePalette, tileBackground } from '../lib/colors';
 import { SLOTS, type Item, type SavedFit } from '../lib/schema';
 import { SLOT_LABEL } from '../lib/slots';
 
@@ -24,7 +23,7 @@ export function SavedScreen({ fits, itemsById, photoUrls, onWear, onDelete, onGo
         title="Gespeichert"
       />
       {fits.length === 0 ? (
-        <div className="mx-6 rounded-xl border border-glass-border bg-surface p-6">
+        <div className="glass mx-6 rounded-[32px] p-6">
           <p className="text-[22px] font-bold">Noch keine Fits</p>
           <p className="mt-1 text-[15px] text-text-2">
             Stell im Tab Fits ein Outfit zusammen und tippe auf Speichern. Es erscheint dann hier.
@@ -69,17 +68,10 @@ function FitCard({ fit, itemsById, photoUrls, onWear, onDelete }: FitCardProps) 
     const id = fit.outfit[slot];
     return { slot, id, item: id ? itemsById.get(id) : undefined };
   });
-  const lead =
-    items.find(({ slot }) => slot === 'top')?.item ?? items.find(({ item }) => item)?.item;
-  const background = tileBackground(parsePalette(lead?.color ?? '').colors[0]);
   const names = items.flatMap(({ item }) => (item ? [item.name] : []));
 
   return (
-    <article
-      className="flex gap-4 rounded-xl border border-glass-border p-4"
-      style={{ background }}
-      aria-label={fit.name}
-    >
+    <article className="glass flex gap-4 rounded-[32px] p-4" aria-label={fit.name}>
       <div className="grid size-32 shrink-0 grid-cols-2 gap-1.5">
         {items.map(({ slot, id, item }) =>
           item ? (

@@ -154,11 +154,3 @@ export function garmentColors({ colors }: Palette): GarmentColors {
     shade: mix(fill, '#000000', 0.4),
   };
 }
-
-/** Card background tinted from the garment colour, fading to near black. */
-export function tileBackground(hex: string): string {
-  const veryDark = luminance(hex) < 0.03;
-  const top = veryDark ? mix(hex, '#ffffff', 0.16) : mix(hex, '#000000', 0.55);
-  const middle = veryDark ? mix(hex, '#ffffff', 0.06) : mix(hex, '#000000', 0.8);
-  return `linear-gradient(145deg, ${top} 0%, ${middle} 60%, #0d0d0d 100%)`;
-}

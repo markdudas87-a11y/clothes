@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
-import { parsePalette, tileBackground } from '../lib/colors';
+import { catalogPhoto } from '../data/catalogPhotos';
+import { parsePalette } from '../lib/colors';
 import { describeGarment } from '../lib/garment';
 import type { Item } from '../lib/schema';
 import { cn } from '../lib/text';
@@ -11,16 +12,18 @@ interface Props {
   className?: string;
 }
 
-/** The item's photo if there is one, otherwise a drawing in its colours, on a tinted card. */
+/**
+ * Every item sits on the same glass tile as in Hearth. A photo taken on this device fills
+ * the tile; otherwise the cut-out product photo floats in it, framed like all the others;
+ * without either, a drawing in the item's colours.
+ */
 export function ItemVisual({ item, photoUrl, className }: Props) {
   const palette = useMemo(() => parsePalette(item.color), [item.color]);
   const spec = useMemo(() => describeGarment(item), [item]);
+  const cutout = photoUrl ? undefined : catalogPhoto(item.id);
 
   return (
-    <div
-      className={cn('relative overflow-hidden', className)}
-      style={{ background: tileBackground(palette.colors[0]) }}
-    >
+    <div className={cn('tile relative overflow-hidden', className)}>
       {photoUrl ? (
         <img
           src={photoUrl}
@@ -28,11 +31,19 @@ export function ItemVisual({ item, photoUrl, className }: Props) {
           draggable={false}
           className="absolute inset-0 h-full w-full object-cover"
         />
+      ) : cutout ? (
+        <img
+          src={cutout}
+          alt=""
+          draggable={false}
+          decoding="async"
+          className="garment absolute inset-0 h-full w-full object-contain p-[5%]"
+        />
       ) : (
         <GarmentArt
           spec={spec}
           palette={palette}
-          className="absolute inset-0 h-full w-full p-[7%]"
+          className="garment absolute inset-0 h-full w-full p-[10%]"
         />
       )}
     </div>
