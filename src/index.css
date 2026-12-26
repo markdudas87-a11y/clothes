@@ -108,6 +108,25 @@
   filter: drop-shadow(0 10px 14px rgb(0 0 0 / 0.35));
 }
 
+/* A piece in the full fit: glides to its new place and fades in when it changes. */
+.fit-piece {
+  position: absolute;
+  object-fit: contain;
+  transition:
+    left 0.42s var(--ease-spring),
+    top 0.42s var(--ease-spring),
+    width 0.42s var(--ease-spring),
+    height 0.42s var(--ease-spring);
+  animation: fit-in 0.35s var(--ease-spring);
+}
+
+@keyframes fit-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
 /* Press: reacts on touch down and springs back on release, same curve as Hearth. */
 @utility pressable {
   transition: transform 0.38s var(--ease-spring);

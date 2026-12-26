@@ -6,7 +6,7 @@ import type { Item, ItemData } from '../lib/schema';
  * To update: download the sheet as CSV and import it in the app (Schrank > Daten),
  * or replace this list and bump SEED_UPDATED_AT.
  */
-export const SEED_UPDATED_AT = '2026-12-23T00:00:00.000Z';
+export const SEED_UPDATED_AT = '2026-12-26T00:00:00.000Z';
 
 const OWNED = 'Habe ich';
 
@@ -170,6 +170,66 @@ const rows: ItemData[] = [
     brand: "Levi's",
     fit: null,
     note: null,
+  },
+  {
+    name: 'Anzughose',
+    status: OWNED,
+    category: 'Hose',
+    color: 'Grau',
+    size: null,
+    brand: null,
+    fit: null,
+    note: 'Hellgrau, Bügelfalte',
+  },
+  {
+    name: 'Langer Mantel',
+    status: OWNED,
+    category: 'Jacke / Mantel',
+    color: 'Schwarz',
+    size: null,
+    brand: null,
+    fit: null,
+    note: 'Knielang, Reverskragen',
+  },
+  {
+    name: 'Zip-Hoodie',
+    status: OWNED,
+    category: 'Hoodie',
+    color: 'Schwarz',
+    size: null,
+    brand: 'Tommy Jeans',
+    fit: null,
+    note: 'Durchgehender Reissverschluss',
+  },
+  {
+    name: 'Strick-Polo',
+    status: OWNED,
+    category: 'Polo',
+    color: 'Navy',
+    size: null,
+    brand: 'Boss',
+    fit: null,
+    note: 'Kurzarm, Strukturstrick',
+  },
+  {
+    name: 'Strick-Polo',
+    status: OWNED,
+    category: 'Polo',
+    color: 'Olivgrün',
+    size: null,
+    brand: 'Hugo',
+    fit: null,
+    note: 'Kurzarm, offener Kragen, Waffelstrick',
+  },
+  {
+    name: 'Strick-Polo mit Knöpfen',
+    status: OWNED,
+    category: 'Polo',
+    color: 'Navy',
+    size: null,
+    brand: null,
+    fit: null,
+    note: 'Kurzarm, Rippenstrick',
   },
   ...['Blau', 'Schwarz', 'Weiss', 'Pink', 'Grau'].map((color): ItemData => ({
     name: 'Polo-Shirt',

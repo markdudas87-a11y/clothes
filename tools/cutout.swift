@@ -1,8 +1,8 @@
 // Turns a product photo into a uniform catalog image: Apple's on-device Vision model
-// (the same one as "Copy Subject" in Photos) cuts the garment out, then it is trimmed,
-// scaled so its longest side is the same share of the frame, centred in a square and
-// saved as a transparent AVIF. Every photo ends up framed exactly the same way.
-// Usage: swift tools/cutout.swift <input image> <output.avif> [size=800] [fill=0.86]
+// (the same one as "Copy Subject" in Photos) cuts the garment out, trims it to the
+// garment and scales it so its longest side is the same for every photo, saved as a
+// transparent AVIF. The app frames them all the same way (tiles and the full fit).
+// Usage: swift tools/cutout.swift <input image> <output.avif> [longest side=800]
 import AppKit
 import CoreImage
 import ImageIO
@@ -16,10 +16,9 @@ func fail(_ message: String, _ code: Int32) -> Never {
 
 let args = CommandLine.arguments
 guard args.count >= 3, let input = CIImage(contentsOf: URL(fileURLWithPath: args[1])) else {
-  fail("usage: cutout <input> <output.avif> [size] [fill]", 1)
+  fail("usage: cutout <input> <output.avif> [longest side]", 1)
 }
 let size = args.count > 3 ? Double(args[3]) ?? 800 : 800
-let fill = args.count > 4 ? Double(args[4]) ?? 0.86 : 0.86
 
 let request = VNGenerateForegroundInstanceMaskRequest()
 let handler = VNImageRequestHandler(ciImage: input)
@@ -51,15 +50,14 @@ for y in 0..<h {
 guard maxX >= minX else { fail("empty cutout", 2) }
 let crop = full.cropping(to: CGRect(x: minX, y: minY, width: maxX - minX + 1, height: maxY - minY + 1))!
 
-// Same frame for every garment: longest side = fill * size, centred.
-let scale = fill * size / Double(max(crop.width, crop.height))
-let dw = Double(crop.width) * scale, dh = Double(crop.height) * scale
-let side = Int(size)
+// Same scale for every garment: longest side = size.
+let scale = size / Double(max(crop.width, crop.height))
+let dw = Int((Double(crop.width) * scale).rounded()), dh = Int((Double(crop.height) * scale).rounded())
 let out = CGContext(
-  data: nil, width: side, height: side, bitsPerComponent: 8, bytesPerRow: 0, space: rgb,
+  data: nil, width: dw, height: dh, bitsPerComponent: 8, bytesPerRow: 0, space: rgb,
   bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
 out.interpolationQuality = .high
-out.draw(crop, in: CGRect(x: (size - dw) / 2, y: (size - dh) / 2, width: dw, height: dh))
+out.draw(crop, in: CGRect(x: 0, y: 0, width: dw, height: dh))
 let final = out.makeImage()!
 
 let url = URL(fileURLWithPath: args[2]) as CFURL

@@ -32,9 +32,9 @@ describe('slots', () => {
 
 describe('buildOptions', () => {
   it('groups the wearable seed items', () => {
-    expect(options.outer).toHaveLength(3);
-    expect(options.top).toHaveLength(7);
-    expect(options.bottom).toHaveLength(4);
+    expect(options.outer).toHaveLength(4);
+    expect(options.top).toHaveLength(11);
+    expect(options.bottom).toHaveLength(5);
     expect(options.shoes).toHaveLength(2);
     expect(options.top.some((item) => item.name === 'Polo-Shirt')).toBe(false);
   });

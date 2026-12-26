@@ -1,4 +1,5 @@
 import { Bookmark, Shuffle } from 'lucide-react';
+import { FullFit } from '../components/FullFit';
 import { IconButton, ScreenHeader } from '../components/ScreenHeader';
 import { choicesFor, type Locks, type SlotOptions } from '../lib/outfit';
 import { SLOTS, type Item, type Outfit, type Slot } from '../lib/schema';
@@ -53,6 +54,15 @@ export function FitsScreen({
             </button>
           </>
         }
+      />
+      <FullFit
+        pieces={Object.fromEntries(
+          SLOTS.flatMap((slot) => {
+            const id = outfit[slot];
+            const item = id ? choicesFor(slot, options).find((choice) => choice?.id === id) : null;
+            return item ? [[slot, item]] : [];
+          }),
+        )}
       />
       {SLOTS.map((slot) => {
         const choices = choicesFor(slot, options);

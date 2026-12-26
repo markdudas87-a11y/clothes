@@ -37,7 +37,7 @@ export function ItemVisual({ item, photoUrl, className }: Props) {
           alt=""
           draggable={false}
           decoding="async"
-          className="garment absolute inset-0 h-full w-full object-contain p-[5%]"
+          className="garment absolute inset-0 h-full w-full object-contain p-[7%]"
         />
       ) : (
         <GarmentArt
