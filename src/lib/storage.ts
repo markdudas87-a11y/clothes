@@ -3,6 +3,8 @@ import { SEED_ITEMS, SEED_UPDATED_AT } from '../data/seed';
 import { EMPTY_OUTFIT } from './outfit';
 import {
   catalogSchema,
+  itemSchema,
+  type Item,
   outfitSchema,
   savedFitSchema,
   type Catalog,
@@ -14,6 +16,7 @@ const KEYS = {
   catalog: 'kleiderschrank.catalog.v1',
   fits: 'kleiderschrank.fits.v1',
   outfit: 'kleiderschrank.outfit.v1',
+  added: 'kleiderschrank.added.v1',
 } as const;
 
 // Storage can be blocked (private mode, sandboxed frames) or hold old data.
@@ -68,4 +71,13 @@ export function loadOutfit(): Outfit {
 
 export function saveOutfit(outfit: Outfit): void {
   write(KEYS.outfit, outfit);
+}
+
+/** Pieces added in the app. They stay on this device, next to the list that ships with the app. */
+export function loadAdded(): Item[] {
+  return read(KEYS.added, z.array(itemSchema).max(2000)) ?? [];
+}
+
+export function saveAdded(items: readonly Item[]): void {
+  write(KEYS.added, items);
 }

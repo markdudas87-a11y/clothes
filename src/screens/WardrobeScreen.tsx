@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Database } from 'lucide-react';
+import { Database, Plus } from 'lucide-react';
 import { ItemVisual } from '../components/ItemVisual';
 import { IconButton, ScreenHeader } from '../components/ScreenHeader';
 import { metaLine } from '../lib/items';
@@ -18,9 +18,10 @@ interface Props {
   photoUrls: Readonly<Record<string, string>>;
   onOpenItem: (item: Item) => void;
   onOpenData: () => void;
+  onAdd: () => void;
 }
 
-export function WardrobeScreen({ items, photoUrls, onOpenItem, onOpenData }: Props) {
+export function WardrobeScreen({ items, photoUrls, onOpenItem, onOpenData, onAdd }: Props) {
   const [filter, setFilter] = useState<Filter>('all');
 
   const groups = useMemo(() => {
@@ -48,9 +49,14 @@ export function WardrobeScreen({ items, photoUrls, onOpenItem, onOpenData }: Pro
         eyebrow={`${owned} Teile`}
         title="Schrank"
         actions={
-          <IconButton label="Daten: Import und Backup" onClick={onOpenData}>
-            <Database size={21} aria-hidden="true" />
-          </IconButton>
+          <>
+            <IconButton label="Daten: Import und Backup" onClick={onOpenData}>
+              <Database size={21} aria-hidden="true" />
+            </IconButton>
+            <IconButton label="Teil hinzufügen" onClick={onAdd}>
+              <Plus size={24} aria-hidden="true" />
+            </IconButton>
+          </>
         }
       />
 

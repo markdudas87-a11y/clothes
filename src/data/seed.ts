@@ -231,16 +231,6 @@ const rows: ItemData[] = [
     fit: null,
     note: 'Kurzarm, Rippenstrick',
   },
-  ...['Blau', 'Schwarz', 'Weiss', 'Pink', 'Grau'].map((color): ItemData => ({
-    name: 'Polo-Shirt',
-    status: OWNED,
-    category: 'Polo',
-    color,
-    size: null,
-    brand: null,
-    fit: 'Zu eng',
-    note: 'Nicht für Outfits einplanen',
-  })),
 ];
 
 export const SEED_ITEMS: Item[] = withIds(rows);

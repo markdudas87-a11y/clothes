@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { createBackupFile, downloadFile, readBackupFile, type Backup } from '../lib/backup';
 import { itemsFromCsv, MAX_CSV_BYTES } from '../lib/csv';
 import { UserError } from '../lib/errors';
+import { newId } from '../lib/id';
 import { withIds } from '../lib/items';
 import {
   loadAllPhotos,
@@ -11,8 +12,9 @@ import {
   storePhoto,
   takePhoto,
 } from '../lib/photos';
-import { itemSchema, type Catalog, type SavedFit } from '../lib/schema';
-import { loadCatalog, loadFits, saveCatalog, saveFits } from '../lib/storage';
+import { itemSchema, type Catalog, type Item, type ItemData, type SavedFit } from '../lib/schema';
+import { loadAdded, loadCatalog, loadFits, saveAdded, saveCatalog, saveFits } from '../lib/storage';
+import { slugify } from '../lib/text';
 import type { ImportSummary } from '../screens/DataSheet';
 
 type PhotoUrls = Record<string, string>;
@@ -31,6 +33,7 @@ function localDate(): string {
 export function useWardrobe() {
   const [catalog, setCatalog] = useState<Catalog>(loadCatalog);
   const [fits, setFits] = useState<SavedFit[]>(loadFits);
+  const [added, setAdded] = useState<Item[]>(loadAdded);
   const [photoUrls, setPhotoUrls] = useState<PhotoUrls>({});
   // Mirrors photoUrls for callbacks that must revoke an old object URL.
   const photoUrlsRef = useRef<PhotoUrls>({});
@@ -56,6 +59,10 @@ export function useWardrobe() {
   useEffect(() => {
     saveFits(fits);
   }, [fits]);
+
+  useEffect(() => {
+    saveAdded(added);
+  }, [added]);
 
   const showPhoto = useCallback((itemId: string, photo: Blob | null) => {
     const old = photoUrlsRef.current[itemId];
@@ -94,6 +101,37 @@ export function useWardrobe() {
       };
     },
     [showPhoto],
+  );
+
+  /** Adds a piece typed in on this device; the photo is optional. Returns the new item. */
+  const addItem = useCallback(
+    async (data: ItemData, photo: File | null): Promise<Item> => {
+      const parsed = itemSchema.safeParse({
+        ...data,
+        id: `eigen-${slugify(data.name).slice(0, 40)}-${newId().slice(0, 8)}`,
+      });
+      if (!parsed.success)
+        throw new UserError('Bitte gib einen Namen ein (höchstens 300 Zeichen).');
+      if (photo) await setPhoto(parsed.data.id, photo);
+      setAdded((previous) => [...previous, parsed.data]);
+      return parsed.data;
+    },
+    [setPhoto],
+  );
+
+  /** Removes a piece added on this device, with its photo; returns a function that undoes it. */
+  const deleteItem = useCallback(
+    async (item: Item) => {
+      const restorePhoto = await removePhoto(item.id);
+      setAdded((previous) => previous.filter((candidate) => candidate.id !== item.id));
+      return async () => {
+        setAdded((previous) =>
+          previous.some((candidate) => candidate.id === item.id) ? previous : [...previous, item],
+        );
+        await restorePhoto();
+      };
+    },
+    [removePhoto],
   );
 
   const importCsv = useCallback(
@@ -141,6 +179,9 @@ export function useWardrobe() {
 
   return {
     catalog,
+    added,
+    addItem,
+    deleteItem,
     fits,
     setFits,
     photoUrls,

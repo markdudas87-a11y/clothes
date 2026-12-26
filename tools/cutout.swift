@@ -2,7 +2,9 @@
 // (the same one as "Copy Subject" in Photos) cuts the garment out, trims it to the
 // garment and scales it so its longest side is the same for every photo, saved as a
 // transparent AVIF. The app frames them all the same way (tiles and the full fit).
-// Usage: swift tools/cutout.swift <input image> <output.avif> [longest side=800]
+// Usage: swift tools/cutout.swift <input image> <output.avif> [size=800] [flip] [alpha=0.08]
+//   flip       mirror it, so shoes all point the same way (toe to the right)
+//   alpha=0.5  drop see-through pixels below this, e.g. a floor shadow under a sole
 import AppKit
 import CoreImage
 import ImageIO
@@ -16,9 +18,15 @@ func fail(_ message: String, _ code: Int32) -> Never {
 
 let args = CommandLine.arguments
 guard args.count >= 3, let input = CIImage(contentsOf: URL(fileURLWithPath: args[1])) else {
-  fail("usage: cutout <input> <output.avif> [longest side]", 1)
+  fail("usage: cutout <input> <output.avif> [size=800] [flip] [alpha=0.08]", 1)
 }
-let size = args.count > 3 ? Double(args[3]) ?? 800 : 800
+var size = 800.0, flip = false, minAlpha = 0.08
+for option in args.dropFirst(3) {
+  if option == "flip" { flip = true }
+  else if option.hasPrefix("size=") { size = Double(option.dropFirst(5)) ?? size }
+  else if option.hasPrefix("alpha=") { minAlpha = Double(option.dropFirst(6)) ?? minAlpha }
+  else { fail("unknown option \(option)", 1) }
+}
 
 let request = VNGenerateForegroundInstanceMaskRequest()
 let handler = VNImageRequestHandler(ciImage: input)
@@ -33,7 +41,7 @@ let context = CIContext(options: [.workingColorSpace: CGColorSpace(name: CGColor
 let cut = CIImage(cvPixelBuffer: buffer)
 guard let full = context.createCGImage(cut, from: cut.extent) else { fail("render failed", 3) }
 
-// Trim to the pixels that are clearly part of the garment (alpha above ~8%).
+// Keep only the pixels that are clearly part of the garment, then trim to them.
 let w = full.width, h = full.height
 var pixels = [UInt8](repeating: 0, count: w * h * 4)
 let rgb = CGColorSpace(name: CGColorSpace.sRGB)!
@@ -41,14 +49,21 @@ let bitmap = CGContext(
   data: &pixels, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4, space: rgb,
   bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
 bitmap.draw(full, in: CGRect(x: 0, y: 0, width: w, height: h))
+let cutoff = UInt8(max(1, min(255, minAlpha * 255)))
 var minX = w, minY = h, maxX = -1, maxY = -1
 for y in 0..<h {
-  for x in 0..<w where pixels[(y * w + x) * 4 + 3] > 20 {
+  for x in 0..<w {
+    let i = (y * w + x) * 4
+    if pixels[i + 3] < cutoff {
+      pixels[i] = 0; pixels[i + 1] = 0; pixels[i + 2] = 0; pixels[i + 3] = 0
+      continue
+    }
     minX = min(minX, x); maxX = max(maxX, x); minY = min(minY, y); maxY = max(maxY, y)
   }
 }
 guard maxX >= minX else { fail("empty cutout", 2) }
-let crop = full.cropping(to: CGRect(x: minX, y: minY, width: maxX - minX + 1, height: maxY - minY + 1))!
+let cleaned = bitmap.makeImage()!
+let crop = cleaned.cropping(to: CGRect(x: minX, y: minY, width: maxX - minX + 1, height: maxY - minY + 1))!
 
 // Same scale for every garment: longest side = size.
 let scale = size / Double(max(crop.width, crop.height))
@@ -57,6 +72,10 @@ let out = CGContext(
   data: nil, width: dw, height: dh, bitsPerComponent: 8, bytesPerRow: 0, space: rgb,
   bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
 out.interpolationQuality = .high
+if flip {
+  out.translateBy(x: CGFloat(dw), y: 0)
+  out.scaleBy(x: -1, y: 1)
+}
 out.draw(crop, in: CGRect(x: 0, y: 0, width: dw, height: dh))
 let final = out.makeImage()!
 

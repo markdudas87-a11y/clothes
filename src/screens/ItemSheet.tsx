@@ -14,9 +14,19 @@ interface Props {
   /** Resolves to a function that puts the photo back. */
   onRemovePhoto: (item: Item) => Promise<() => Promise<void>>;
   onTryOn: (item: Item) => void;
+  /** Only for pieces added on this device. */
+  onDelete?: (item: Item) => void;
 }
 
-export function ItemSheet({ item, photoUrl, onClose, onSetPhoto, onRemovePhoto, onTryOn }: Props) {
+export function ItemSheet({
+  item,
+  photoUrl,
+  onClose,
+  onSetPhoto,
+  onRemovePhoto,
+  onTryOn,
+  onDelete,
+}: Props) {
   return (
     <BottomSheet open={item !== null} title={item?.name ?? ''} onClose={onClose}>
       {item && (
@@ -28,6 +38,7 @@ export function ItemSheet({ item, photoUrl, onClose, onSetPhoto, onRemovePhoto, 
           onSetPhoto={onSetPhoto}
           onRemovePhoto={onRemovePhoto}
           onTryOn={onTryOn}
+          onDelete={onDelete}
         />
       )}
     </BottomSheet>
@@ -40,6 +51,7 @@ function ItemDetails({
   onSetPhoto,
   onRemovePhoto,
   onTryOn,
+  onDelete,
 }: Omit<Props, 'item' | 'onClose'> & { item: Item }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -164,6 +176,17 @@ function ItemDetails({
         >
           <Layers size={19} aria-hidden="true" />
           Als {SLOT_LABEL[slotOf(item)]} im Fit anprobieren
+        </button>
+      )}
+
+      {onDelete && (
+        <button
+          type="button"
+          onClick={() => onDelete(item)}
+          className="pressable mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[rgb(118_118_128/0.24)] text-[16px] font-semibold text-warn"
+        >
+          <Trash2 size={18} aria-hidden="true" />
+          Teil löschen
         </button>
       )}
     </>

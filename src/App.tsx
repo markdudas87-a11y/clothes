@@ -12,9 +12,17 @@ import {
   shuffleOutfit,
   type Locks,
 } from './lib/outfit';
-import { SLOTS, type Item, type Outfit, type SavedFit, type Slot } from './lib/schema';
+import {
+  SLOTS,
+  type Item,
+  type ItemData,
+  type Outfit,
+  type SavedFit,
+  type Slot,
+} from './lib/schema';
 import { slotOf } from './lib/slots';
 import { loadOutfit, saveOutfit } from './lib/storage';
+import { AddItemSheet } from './screens/AddItemSheet';
 import { DataSheet } from './screens/DataSheet';
 import { FitsScreen } from './screens/FitsScreen';
 import { ItemSheet } from './screens/ItemSheet';
@@ -24,19 +32,19 @@ import { WardrobeScreen } from './screens/WardrobeScreen';
 
 export default function App() {
   const wardrobe = useWardrobe();
-  const { catalog, fits, setFits, photoUrls } = wardrobe;
+  const { catalog, added, fits, setFits, photoUrls } = wardrobe;
+  const allItems = useMemo(() => [...catalog.items, ...added], [catalog.items, added]);
+  const addedIds = useMemo(() => new Set(added.map((item) => item.id)), [added]);
   const { toast, show: showToast, dismiss: dismissToast } = useToast();
 
   const [tab, setTab] = useState<Tab>('saved');
   const [openItemId, setOpenItemId] = useState<string | null>(null);
   const [dataOpen, setDataOpen] = useState(false);
   const [saveOpen, setSaveOpen] = useState(false);
+  const [addOpen, setAddOpen] = useState(false);
 
-  const options = useMemo(() => buildOptions(catalog.items), [catalog.items]);
-  const itemsById = useMemo(
-    () => new Map(catalog.items.map((item) => [item.id, item])),
-    [catalog.items],
-  );
+  const options = useMemo(() => buildOptions(allItems), [allItems]);
+  const itemsById = useMemo(() => new Map(allItems.map((item) => [item.id, item])), [allItems]);
 
   // The draft may point at items that are gone or no longer wearable; the resolved outfit never does.
   const [draft, setDraft] = useState<Outfit>(loadOutfit);
@@ -105,6 +113,21 @@ export default function App() {
 
   const openDetails = (item: Item) => setOpenItemId(item.id);
 
+  const addItem = async (data: ItemData, photo: File | null) => {
+    const item = await wardrobe.addItem(data, photo);
+    showToast(`«${item.name}» hinzugefügt`, { label: 'Ansehen', run: () => openDetails(item) });
+    return item;
+  };
+
+  const deleteItem = (item: Item) => {
+    setOpenItemId(null);
+    void wardrobe
+      .deleteItem(item)
+      .then((undo) =>
+        showToast(`«${item.name}» gelöscht`, { label: 'Rückgängig', run: () => void undo() }),
+      );
+  };
+
   return (
     <>
       <main className="mx-auto min-h-dvh max-w-[480px] pb-[calc(env(safe-area-inset-bottom)+120px)]">
@@ -125,9 +148,10 @@ export default function App() {
         )}
         {tab === 'wardrobe' && (
           <WardrobeScreen
-            items={catalog.items}
+            items={allItems}
             photoUrls={photoUrls}
             onOpenItem={openDetails}
+            onAdd={() => setAddOpen(true)}
             onOpenData={() => setDataOpen(true)}
           />
         )}
@@ -152,7 +176,9 @@ export default function App() {
         onSetPhoto={(item, file) => wardrobe.setPhoto(item.id, file)}
         onRemovePhoto={(item) => wardrobe.removePhoto(item.id)}
         onTryOn={tryOn}
+        onDelete={openItem && addedIds.has(openItem.id) ? deleteItem : undefined}
       />
+      <AddItemSheet open={addOpen} onAdd={addItem} onClose={() => setAddOpen(false)} />
       <SaveFitSheet
         open={saveOpen}
         defaultName={`Fit ${fits.length + 1}`}
