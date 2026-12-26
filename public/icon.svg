@@ -1,10 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- A hanger in the Hearth mark style: one thick and one thin arm, white on black -->
+  <!-- A hanger built like the Hearth mark: straight sharp shapes only, one thick and one thin arm,
+       thin bar and hook, same box as the H-house (x 92 to 412, y 96 to 402), white on black -->
   <rect width="512" height="512" fill="#000"/>
-  <g transform="translate(0 32)">
-  <path d="M256 214v-34c0-10 8-16 17-21a33 33 0 1 0-50-28" fill="none" stroke="#fff" stroke-width="15"/>
-  <polygon points="256,198 271,212 117,354 74,354" fill="#fff"/>
-  <polygon points="256,198 438,354 420,354 248,206" fill="#fff"/>
-  <rect x="74" y="342" width="364" height="15" fill="#fff"/>
-  </g>
+  <path fill="#fff" fill-rule="evenodd" d="M266 206 412 402H92Z M284 270.2 190 376h172.8Z"/>
+  <rect x="254" y="96" width="24" height="120" fill="#fff"/>
+  <rect x="206" y="96" width="72" height="24" fill="#fff"/>
+  <rect x="206" y="96" width="24" height="54" fill="#fff"/>
 </svg>
