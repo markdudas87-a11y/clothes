@@ -7,7 +7,7 @@ import { GarmentArt } from './GarmentArt';
 
 /** Card size in layout units; everything below is placed in these units. */
 const W = 100;
-const H = 125;
+const H = 150;
 
 type Pieces = Partial<Record<Slot, Item>>;
 
@@ -43,54 +43,74 @@ function useAspects(urls: string[]): Map<string, number> {
   return aspects;
 }
 
-/** Largest size of a piece with this aspect that fits in maxW x maxH. */
-function fit(aspect: number, maxW: number, maxH: number): { w: number; h: number } {
-  const w = Math.min(maxW, maxH * aspect);
-  return { w, h: w / aspect };
-}
-
 /**
- * Head to toe like a fit pic: the jacket behind, the top over the waist of the trousers,
- * shoes at the bottom. Each slot has a fixed box, so every outfit is framed the same way.
+ * The outfit head to toe, each piece under the next with a little space between them, so
+ * you can picture it worn. Every piece keeps its real size in centimetres, so a shirt and a
+ * pair of jeans have their true proportions. Shoes are shown as a pair.
  */
-function layout(aspect: Partial<Record<Slot, number>>): Partial<Record<Slot, Box>> {
-  const boxes: Partial<Record<Slot, Box>> = {};
-  const centred = (size: { w: number; h: number }, y: number): Box => ({
-    x: (W - size.w) / 2,
-    y,
-    ...size,
-  });
+const CM = {
+  top: 70, // shoulder to hem
+  outer: 72, // jacket or cardigan; a long coat is taller, see below
+  longCoat: 102,
+  bottom: 104, // waistband to hem
+  shoe: 30, // heel to toe
+  feet: 6, // space between the two shoes
+  gap: 7, // space between pieces
+};
 
-  if (aspect.outer) boxes.outer = centred(fit(aspect.outer, 72, 58), 4);
-  if (aspect.top) {
-    boxes.top = aspect.outer
-      ? centred(fit(aspect.top, 50, 38), 9)
-      : centred(fit(aspect.top, 62, 44), 4);
-  }
-  if (aspect.shoes) {
-    const size = fit(aspect.shoes, 40, 17);
-    boxes.shoes = centred(size, H - 4 - size.h);
-  }
-  if (aspect.bottom) {
-    const upper = boxes.top ?? boxes.outer;
-    const start = upper ? (boxes.top ? upper.y + upper.h - 6 : upper.y + upper.h * 0.42) : 6;
-    const end = boxes.shoes ? boxes.shoes.y + boxes.shoes.h * 0.3 : H - 4;
-    boxes.bottom = centred(fit(aspect.bottom, 46, end - start), start);
-  }
-
-  // Centre the whole look vertically when it is shorter than the card.
-  const placed = Object.values(boxes);
-  if (placed.length > 0 && !boxes.shoes) {
-    const top = Math.min(...placed.map((b) => b.y));
-    const bottom = Math.max(...placed.map((b) => b.y + b.h));
-    const shift = (H - bottom - top) / 2;
-    for (const box of placed) box.y += shift;
-  }
-  return boxes;
+interface Placed {
+  key: string;
+  slot: Slot;
+  box: Box;
+  mirror?: boolean;
 }
 
-// Back to front: the jacket hangs behind, the top sits over the waistband.
-const ORDER: Slot[] = ['outer', 'bottom', 'top', 'shoes'];
+function layout(aspect: Partial<Record<Slot, number>>): Placed[] {
+  const out: Placed[] = [];
+  // Work in centimetres, centred on x = 0, from the top down; scale at the end.
+  let y = 0;
+  const row = (slot: Slot, w: number, h: number) => {
+    out.push({ key: slot, slot, box: { x: -w / 2, y, w, h } });
+    y += h + CM.gap;
+  };
+  if (aspect.outer) {
+    const h = aspect.outer < 0.7 ? CM.longCoat : CM.outer;
+    row('outer', h * aspect.outer, h);
+  }
+  if (aspect.top) row('top', CM.top * aspect.top, CM.top);
+  if (aspect.bottom) row('bottom', CM.bottom * aspect.bottom, CM.bottom);
+  if (aspect.shoes) {
+    const h = CM.shoe / aspect.shoes;
+    out.push({
+      key: 'shoes-left',
+      slot: 'shoes',
+      box: { x: -CM.feet / 2 - CM.shoe, y, w: CM.shoe, h },
+      mirror: true,
+    });
+    out.push({ key: 'shoes-right', slot: 'shoes', box: { x: CM.feet / 2, y, w: CM.shoe, h } });
+  }
+  if (out.length === 0) return out;
+
+  // Fit the whole look into the card with a margin, and centre it.
+  const left = Math.min(...out.map((p) => p.box.x));
+  const right = Math.max(...out.map((p) => p.box.x + p.box.w));
+  const top = Math.min(...out.map((p) => p.box.y));
+  const bottom = Math.max(...out.map((p) => p.box.y + p.box.h));
+  const scale = Math.min((W - 16) / (right - left), (H - 10) / (bottom - top), 0.75);
+  const dx = (W - (right - left) * scale) / 2;
+  const dy = (H - (bottom - top) * scale) / 2;
+  for (const p of out) {
+    p.box = {
+      x: dx + (p.box.x - left) * scale,
+      y: dy + (p.box.y - top) * scale,
+      w: p.box.w * scale,
+      h: p.box.h * scale,
+    };
+  }
+  return out;
+}
+
+const ORDER: Slot[] = ['outer', 'top', 'bottom', 'shoes'];
 
 interface Props {
   pieces: Pieces;
@@ -117,7 +137,7 @@ export function FullFit({ pieces }: Props) {
     const value = url ? known.get(url) : slot === 'shoes' ? 172 / 88 : 1;
     if (value) aspect[slot] = value;
   }
-  const boxes = layout(aspect);
+  const placed = layout(aspect);
   const empty = ORDER.every((slot) => !pieces[slot]);
 
   return (
@@ -136,17 +156,16 @@ export function FullFit({ pieces }: Props) {
           Wähl unten deine Teile aus
         </p>
       )}
-      {ORDER.map((slot, index) => {
+      {placed.map(({ key, slot, box, mirror }) => {
         const item = pieces[slot];
-        const box = boxes[slot];
-        if (!item || !box) return null;
-        return <Piece key={item.id} item={item} box={box} z={index + 1} />;
+        if (!item) return null;
+        return <Piece key={`${item.id}-${key}`} item={item} box={box} mirror={mirror} />;
       })}
     </div>
   );
 }
 
-function Piece({ item, box, z }: { item: Item; box: Box; z: number }) {
+function Piece({ item, box, mirror }: { item: Item; box: Box; mirror?: boolean }) {
   const url = catalogPhoto(item.id);
   const palette = useMemo(() => parsePalette(item.color), [item.color]);
   const spec = useMemo(() => describeGarment(item), [item]);
@@ -155,13 +174,21 @@ function Piece({ item, box, z }: { item: Item; box: Box; z: number }) {
     top: `${(box.y / H) * 100}%`,
     width: `${box.w}%`,
     height: `${(box.h / H) * 100}%`,
-    zIndex: z,
   };
-  return url ? (
-    <img src={url} alt="" draggable={false} className="fit-piece garment" style={style} />
-  ) : (
+  const flip = mirror ? { transform: 'scaleX(-1)' } : undefined;
+  return (
     <div className="fit-piece garment" style={style}>
-      <GarmentArt spec={spec} palette={palette} className="h-full w-full" />
+      {url ? (
+        <img
+          src={url}
+          alt=""
+          draggable={false}
+          className="h-full w-full object-contain"
+          style={flip}
+        />
+      ) : (
+        <GarmentArt spec={spec} palette={palette} className="h-full w-full" />
+      )}
     </div>
   );
 }
