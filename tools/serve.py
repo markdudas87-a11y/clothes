@@ -14,7 +14,7 @@ import sys
 
 class Handler(http.server.SimpleHTTPRequestHandler):
     def end_headers(self):
-        if self.path.startswith("/assets/"):
+        if getattr(self, "path", "").startswith("/assets/"):
             self.send_header("Cache-Control", "public, max-age=31536000, immutable")
         else:
             self.send_header("Cache-Control", "no-cache")
