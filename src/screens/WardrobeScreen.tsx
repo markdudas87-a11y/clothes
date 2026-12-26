@@ -64,14 +64,12 @@ export function WardrobeScreen({ items, photoUrls, onOpenItem, onOpenData }: Pro
               onClick={() => setFilter(option)}
               aria-pressed={active}
               className={cn(
-                'pressable min-h-11 shrink-0 rounded-full px-4 text-[15px] font-semibold',
-                active ? 'bg-white text-black' : 'bg-surface text-text',
+                'pressable min-h-8 shrink-0 rounded-full px-3 text-[13px] font-semibold',
+                active ? 'bg-accent text-white' : 'bg-white/10 text-text',
               )}
             >
               {option === 'all' ? 'Alle' : SLOT_PLURAL[option]}
-              <span className={cn('ml-1.5', active ? 'text-black/50' : 'text-text-3')}>
-                {count}
-              </span>
+              <span className={cn('ml-1', active ? 'text-white/70' : 'text-text-3')}>{count}</span>
             </button>
           );
         })}
@@ -85,7 +83,7 @@ export function WardrobeScreen({ items, photoUrls, onOpenItem, onOpenData }: Pro
 
       {visible.map((slot) => (
         <section key={slot} className="mb-8 px-6" aria-labelledby={`section-${slot}`}>
-          <h2 id={`section-${slot}`} className="mb-4 text-[26px] font-bold tracking-[-0.01em]">
+          <h2 id={`section-${slot}`} className="mb-3 text-[22px] leading-[28px] font-bold">
             {SLOT_PLURAL[slot]}
           </h2>
           <ul className="grid grid-cols-2 gap-x-4 gap-y-5">

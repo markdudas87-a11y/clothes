@@ -10,7 +10,7 @@
   --color-text: #ffffff;
   --color-text-2: rgb(235 235 245 / 0.6);
   --color-text-3: rgb(235 235 245 / 0.4);
-  --color-accent: #3d7bf7;
+  --color-accent: #0a84ff; /* same blue as Hearth */
   --color-warn: #ff9f0a;
 
   --radius-xl: 32px;
@@ -29,7 +29,11 @@
 
   body {
     min-height: 100dvh;
-    background: var(--color-bg);
+    /* faint blue light from the top, like Hearth: depth without a wallpaper behind the clothes */
+    background:
+      radial-gradient(120% 60% at 15% -10%, rgb(10 132 255 / 0.16), transparent 60%),
+      radial-gradient(90% 50% at 100% 0%, rgb(10 132 255 / 0.08), transparent 60%), var(--color-bg);
+    background-attachment: fixed;
     color: var(--color-text);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
@@ -67,11 +71,11 @@
   }
 }
 
+/* Small grey detail text (was an uppercase label; plain text reads calmer) */
 @utility eyebrow {
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 400;
   color: var(--color-text-2);
 }
 

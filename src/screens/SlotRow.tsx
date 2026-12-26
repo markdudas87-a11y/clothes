@@ -88,7 +88,7 @@ export function SlotRow({
   return (
     <section aria-label={label} className="mb-4">
       <div className="flex items-center justify-between px-6">
-        <h2 className="eyebrow">{label}</h2>
+        <h2 className="text-[17px] leading-[22px] font-semibold tracking-[-0.02em]">{label}</h2>
         <button
           type="button"
           onClick={onToggleLock}

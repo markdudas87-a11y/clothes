@@ -36,7 +36,6 @@ export function FitsScreen({
   return (
     <>
       <ScreenHeader
-        eyebrow="Dein Outfit"
         title="Fits"
         actions={
           <>
@@ -47,17 +46,14 @@ export function FitsScreen({
               type="button"
               onClick={onSave}
               disabled={!canSave}
-              className="pressable flex h-12 items-center gap-2 rounded-full bg-white px-5 text-[16px] font-bold text-black disabled:opacity-40"
+              className="pressable flex h-11 items-center gap-1.5 rounded-full bg-accent px-4 text-[15px] font-semibold text-white disabled:opacity-40"
             >
-              <Bookmark size={18} strokeWidth={2.5} aria-hidden="true" />
+              <Bookmark size={17} strokeWidth={2.25} aria-hidden="true" />
               Speichern
             </button>
           </>
         }
       />
-      <p className="-mt-2 mb-5 px-6 text-[15px] text-text-2">
-        Wische die Reihen, um Teile zu wechseln. Tippe auf ein Teil für Details.
-      </p>
       {SLOTS.map((slot) => {
         const choices = choicesFor(slot, options);
         const index = choices.findIndex((item) => (item?.id ?? null) === outfit[slot]);
