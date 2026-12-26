@@ -15,26 +15,40 @@ interface Props {
 }
 
 export function TabBar({ active, onChange }: Props) {
+  const index = Math.max(
+    0,
+    TABS.findIndex((t) => t.id === active),
+  );
   return (
     <nav
       aria-label="Hauptnavigation"
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center pb-[calc(env(safe-area-inset-bottom)+14px)]"
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center pb-[calc(env(safe-area-inset-bottom)+10px)]"
     >
-      <div className="glass pointer-events-auto flex gap-1 rounded-full p-1.5">
+      <div className="tabbar glass pointer-events-auto relative grid grid-cols-[repeat(3,92px)] rounded-full p-1">
+        {/* The lens slides to the active tab with a spring, like in Hearth. */}
+        <span
+          aria-hidden="true"
+          className="lens absolute top-1 left-1 h-14 w-[92px] rounded-full"
+          style={{ transform: `translateX(${index * 92}px)` }}
+        />
         {TABS.map(({ id, label, icon: Icon }) => {
           const isActive = id === active;
           return (
             <button
               key={id}
               type="button"
+              // Switch on touch down like Hearth; the click covers the keyboard.
+              onPointerDown={(event) => {
+                if (event.button === 0) onChange(id);
+              }}
               onClick={() => onChange(id)}
               aria-current={isActive ? 'page' : undefined}
               className={cn(
-                'pressable flex min-h-13 min-w-[92px] flex-col items-center justify-center gap-0.5 rounded-full px-4 text-[11px] font-semibold',
-                isActive ? 'bg-white/12 text-accent' : 'text-text',
+                'relative z-[1] flex h-14 flex-col items-center justify-center gap-0.5 text-[11px] leading-[13px] font-semibold tracking-[0.06px] transition-colors duration-300',
+                isActive ? 'text-accent' : 'text-text',
               )}
             >
-              <Icon size={22} strokeWidth={2} aria-hidden="true" />
+              <Icon size={24} strokeWidth={isActive ? 2.25 : 1.75} aria-hidden="true" />
               {label}
             </button>
           );
